@@ -1,0 +1,40 @@
+name: Offline Windows CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'maintenance/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: .NET 10 build and offline specs
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install repository-pinned .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # These are the established synthetic acceptance entry points, not
+      # dotnet test projects. Never launch RIFT or deploy from this workflow.
+      - name: Run offline acceptance
+        shell: pwsh
+        run: ./scripts/Validate-Offline.ps1
