@@ -100,7 +100,15 @@ dotnet run --project .\src\Rift.Automation.Desktop\Rift.Automation.Desktop.cspro
 
 ### 🧪 Tests
 
-Run from the repository root in Windows PowerShell:
+Run the same offline gate used by Windows CI from the repository root:
+
+```powershell
+pwsh -NoProfile -File ./scripts/Validate-Offline.ps1
+```
+
+This builds the Release solution once and runs all four established acceptance entry points. It stops on the first failing command and does not launch or deploy RIFT. Hosted CI runs on Windows with the SDK declared in `global.json`; a green run is offline acceptance only, not live compatibility.
+
+For individual suites, run from the repository root in Windows PowerShell:
 
 ```powershell
 dotnet run --project .\tests\Rift.Automation.Specs\Rift.Automation.Specs.csproj -c Release -- selftest
